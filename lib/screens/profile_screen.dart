@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import '../widgets/menu_drawer.dart';
 
 class ProfileScreen extends StatelessWidget {

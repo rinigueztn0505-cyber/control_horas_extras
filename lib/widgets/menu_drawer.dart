@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import '../screens/home_screen.dart';
 import '../screens/tecnicos_screen.dart';
 import '../screens/resumen_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/feriados_screen.dart';
+import '../screens/registrar_horas_screen.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
@@ -48,6 +50,14 @@ class MenuDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const FeriadosScreen()));
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.add_circle),
+            title: const Text('Registrar Horas'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RegistrarHorasScreen()));
             },
           ),
           ListTile(

@@ -1,15 +1,24 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
 import 'providers/tecnicos_provider.dart';
-import 'screens/feriados_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/profile_screen.dart';
-import 'screens/resumen_screen.dart';
 import 'screens/tecnicos_screen.dart';
+import 'screens/resumen_screen.dart';
+import 'screens/feriados_screen.dart';
+import 'screens/registrar_horas_screen.dart';
+import 'screens/profile_screen.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final provider = TecnicosProvider();
+  await provider.cargarFiltroGuardado();
+  runApp(
+    ChangeNotifierProvider.value(
+      value: provider,
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -17,23 +26,23 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final GoRouter router = GoRouter(
+    final router = GoRouter(
+      initialLocation: '/',
       routes: [
         GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
         GoRoute(path: '/tecnicos', builder: (context, state) => const TecnicosScreen()),
         GoRoute(path: '/resumen', builder: (context, state) => const ResumenScreen()),
         GoRoute(path: '/feriados', builder: (context, state) => const FeriadosScreen()),
+        GoRoute(path: '/registrar', builder: (context, state) => const RegistrarHorasScreen()),
         GoRoute(path: '/perfil', builder: (context, state) => const ProfileScreen()),
       ],
     );
 
-    return ChangeNotifierProvider(
-      create: (_) => TecnicosProvider()..cargarFiltroGuardado(),
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: 'Control Horas Extras',
-        routerConfig: router,
-      ),
+    return MaterialApp.router(
+      title: 'Control Horas Extras',
+      debugShowCheckedModeBanner: false,
+      routerConfig: router,
+      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
     );
   }
 }

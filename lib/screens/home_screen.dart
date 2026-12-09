@@ -1,44 +1,40 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import '../providers/tecnicos_provider.dart';
 import '../widgets/menu_drawer.dart';
-import '../data/datos.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  String _formatear(double v) {
+    if (v == v.truncateToDouble()) return v.toInt().toString();
+    return v.toStringAsFixed(1);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final totalHoras = listaTecnicos.fold(0, (sum, t) => sum + t.horas);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Control Horas Extras'),
-        backgroundColor: Colors.blue,
-      ),
+      appBar: AppBar(title: const Text('Control Horas Extras')),
       drawer: const MenuDrawer(),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Card(
-              elevation: 5,
-              child: ListTile(
-                leading: const Icon(Icons.people, color: Colors.blue),
-                title: const Text('Total Técnicos'),
-                subtitle: Text('${listaTecnicos.length} técnicos'),
-              ),
+      body: Consumer<TecnicosProvider>(
+        builder: (context, provider, _) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Total Técnicos ${provider.totalTecnicos}',
+                  style: const TextStyle(fontSize: 20),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Total Horas ${_formatear(provider.totalHoras)}',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            Card(
-              elevation: 5,
-              child: ListTile(
-                leading: const Icon(Icons.access_time, color: Colors.orange),
-                title: const Text('Total Horas del Mes'),
-                subtitle: Text('$totalHoras horas'),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text('Bienvenido al Control de Horas Extras', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

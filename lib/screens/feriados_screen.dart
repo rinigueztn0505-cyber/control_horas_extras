@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/tecnicos_provider.dart';
+import '../widgets/menu_drawer.dart';
 
 class FeriadosScreen extends StatefulWidget {
   const FeriadosScreen({super.key});
@@ -23,6 +25,7 @@ class _FeriadosScreenState extends State<FeriadosScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Feriados Ecuador 2026')),
+      drawer: const MenuDrawer(),
       body: Consumer<TecnicosProvider>(
         builder: (context, provider, _) {
           if (provider.cargandoFeriados) {
