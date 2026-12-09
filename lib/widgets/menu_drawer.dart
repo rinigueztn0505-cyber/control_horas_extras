@@ -3,6 +3,7 @@ import '../screens/home_screen.dart';
 import '../screens/tecnicos_screen.dart';
 import '../screens/resumen_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/feriados_screen.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
@@ -39,6 +40,14 @@ class MenuDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pop(context);
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ResumenScreen()));
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.calendar_month),
+            title: const Text('Feriados'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const FeriadosScreen()));
             },
           ),
           ListTile(
