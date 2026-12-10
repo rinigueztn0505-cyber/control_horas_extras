@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import '../screens/home_screen.dart';
 import '../screens/tecnicos_screen.dart';
@@ -6,6 +5,7 @@ import '../screens/resumen_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/feriados_screen.dart';
 import '../screens/registrar_horas_screen.dart';
+import '../screens/seleccionar_usuario_screen.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
@@ -73,6 +73,14 @@ class MenuDrawer extends StatelessWidget {
             title: const Text('Cerrar'),
             onTap: () {
               Navigator.pop(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.switch_account),
+            title: const Text('Cambiar usuario'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SeleccionarUsuarioScreen()));
             },
           ),
         ],

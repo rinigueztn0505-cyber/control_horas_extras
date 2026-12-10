@@ -16,13 +16,10 @@ class TecnicosProvider extends ChangeNotifier {
   Tecnico? usuarioActual;
 
   TecnicosProvider() {
-    if (_tecnicos.isNotEmpty) {
-    usuarioActual = _tecnicos.firstWhere(
-      (t) => t.nombre == 'Ricardo Iñiguez',
-      orElse: () => _tecnicos.first,
-    );
+    // Ya no dejamos a Ricardo fijo, lo elige la pantalla ¿Quién eres?
+    _cargarTecnicos();
+    cargarFiltroGuardado();
   }
-}
 
   List<Feriado> _feriados = [];
   bool _cargandoFeriados = false;
@@ -88,6 +85,34 @@ class TecnicosProvider extends ChangeNotifier {
     await prefs.setString('horas_tecnicos', jsonEncode(data));
   }
 
+  // NUEVO: Guarda la lista completa de técnicos para que Jhon y Jose no se borren
+  Future<void> _guardarTecnicos() async {
+    final prefs = await SharedPreferences.getInstance();
+    final listaJson = _tecnicos.map((t) => jsonEncode(t.toJson())).toList();
+    await prefs.setStringList('tecnicos_guardados', listaJson);
+  }
+
+  // NUEVO: Carga la lista guardada, sin duplicar si ya existe
+  Future<void> _cargarTecnicos() async {
+    final prefs = await SharedPreferences.getInstance();
+    final listaJson = prefs.getStringList('tecnicos_guardados');
+    if (listaJson == null) return;
+    try {
+      for (final e in listaJson) {
+        final t = Tecnico.fromJson(jsonDecode(e) as Map<String, dynamic>);
+        final index = _tecnicos.indexWhere((x) => x.nombre == t.nombre);
+        if (index == -1) {
+          _tecnicos.add(t);
+        } else {
+          _tecnicos[index].horas = t.horas;
+          _tecnicos[index].area = t.area;
+          _tecnicos[index].rol = t.rol;
+        }
+      }
+      notifyListeners();
+    } catch (_) {}
+  }
+
   Future<void> _cargarRegistros(SharedPreferences prefs) async {
     final guardado = prefs.getString('registros_horas');
     if (guardado == null) return;
@@ -127,6 +152,7 @@ class TecnicosProvider extends ChangeNotifier {
     if (index != -1) {
       _tecnicos[index].horas += horasExtra;
       await _guardarHoras();
+      await _guardarTecnicos();
       notifyListeners();
     }
   }
@@ -139,14 +165,14 @@ class TecnicosProvider extends ChangeNotifier {
     }
     await _guardarRegistros();
     await _guardarHoras();
+    await _guardarTecnicos();
     notifyListeners();
   }
 
-  // AQUI ESTA EL METODO NUEVO QUE NO ENCONTRABAS
-  // Va despues de agregarRegistro y antes de toggleAprobado
   Future<void> agregarTecnico(Tecnico nuevo) async {
     _tecnicos.add(nuevo);
     await _guardarHoras();
+    await _guardarTecnicos();
     notifyListeners();
   }
 
@@ -171,6 +197,7 @@ class TecnicosProvider extends ChangeNotifier {
       _registros.removeAt(index);
       await _guardarRegistros();
       await _guardarHoras();
+      await _guardarTecnicos();
       notifyListeners();
     }
   }
