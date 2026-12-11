@@ -3,25 +3,50 @@ import 'package:provider/provider.dart';
 import '../providers/tecnicos_provider.dart';
 import '../models/registro_horas.dart';
 import '../widgets/menu_drawer.dart';
+import '../widgets/campo_fecha_hora.dart';
+import '../widgets/horas_calculadas_card.dart';
+import '../widgets/sugerencias_usuario.dart';
+import '../utils/validacion_horario.dart';
 
 class RegistrarHorasScreen extends StatefulWidget {
   const RegistrarHorasScreen({super.key});
-
   @override
   State<RegistrarHorasScreen> createState() => _RegistrarHorasScreenState();
 }
 
 class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
+  final _formKey = GlobalKey<FormState>();
   String? _tecnicoSeleccionado;
   String? _areaSeleccionada;
-  final _numeroCasoController = TextEditingController();
   final _loginController = TextEditingController();
+  final _numeroCasoController = TextEditingController();
   final _descripcionController = TextEditingController();
-
   DateTime? _fechaInicio;
   DateTime? _fechaFin;
   TimeOfDay? _horaInicio;
   TimeOfDay? _horaFin;
+
+  Set<String> get _feriadosCache {
+  final prov = context.read<TecnicosProvider>();
+
+      return prov.feriados
+      .where((f) => f.fecha.length >= 10)
+      .map((f) => f.fecha.substring(0, 10))
+      .toSet();
+  }
+
+  Map<String, String> get _feriadosNombres {
+    final prov = context.read<TecnicosProvider>();
+    final mapa = <String, String>{};
+
+    for (final f in prov.feriados) {
+    if (f.fecha.length >= 10) {
+      mapa[f.fecha.substring(0, 10)] = f.nombre;
+    }
+  }
+
+  return mapa;
+  }
 
   String _formatearFecha(DateTime? f) {
     if (f == null) return 'dd / mm / aaaa';
@@ -38,52 +63,23 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
 
   String get _horasCalculadasTexto {
     if (_horasCalculadas == 0) return 'Elige fecha y hora de inicio y fin';
-    if (_horasCalculadas == _horasCalculadas.truncateToDouble()) {
-      return '${_horasCalculadas.toInt()} h';
-    }
+    if (_horasCalculadas == _horasCalculadas.truncateToDouble()) return '${_horasCalculadas.toInt()} h';
     return '${_horasCalculadas.toStringAsFixed(1)} h';
   }
 
   Future<void> _pickFecha(bool esInicio) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2024),
-      lastDate: DateTime(2030),
-    );
-    if (picked != null) {
-      setState(() {
-        if (esInicio) {
-          _fechaInicio = picked;
-        } else {
-          _fechaFin = picked;
-        }
-      });
-    }
+    final picked = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime(2024), lastDate: DateTime(2030));
+    if (picked != null) setState(() => esInicio ? _fechaInicio = picked : _fechaFin = picked);
   }
 
   Future<void> _pickHora(bool esInicio) async {
     final picked = await showTimePicker(context: context, initialTime: TimeOfDay.now());
-    if (picked != null) {
-      setState(() {
-        if (esInicio) {
-          _horaInicio = picked;
-        } else {
-          _horaFin = picked;
-        }
-      });
-    }
+    if (picked != null) setState(() => esInicio ? _horaInicio = picked : _horaFin = picked);
   }
 
   void _guardar() {
-    if (_tecnicoSeleccionado == null || _areaSeleccionada == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Elige técnico y área')));
-      return;
-    }
-    if (_numeroCasoController.text.isEmpty || _loginController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pon número de caso y login')));
-      return;
-    }
+    final prov = context.read<TecnicosProvider>();
+    if (!_formKey.currentState!.validate()) return;
     if (_fechaInicio == null || _fechaFin == null || _horaInicio == null || _horaFin == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Elige fecha y hora de inicio y fin')));
       return;
@@ -92,31 +88,35 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('La hora de fin debe ser después de la hora de inicio')));
       return;
     }
-
+    final validacion = validarHorarioExtra(fechaInicio: _fechaInicio!, fechaFin: _fechaFin!, horaInicio: _horaInicio!, horaFin: _horaFin!, feriados: _feriadosCache);
+    if (!validacion.ok) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(validacion.mensaje!)));
+      return;
+    }
+    final tecnicoFinal = prov.esAdministrador ? _tecnicoSeleccionado! : prov.usuarioActual!.nombre;
+    final areaFinal = _areaSeleccionada!;
     final registro = RegistroHoras(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      tecnico: _tecnicoSeleccionado!,
-      area: _areaSeleccionada!,
-      numeroCaso: _numeroCasoController.text,
-      login: _loginController.text,
+      tecnico: tecnicoFinal,
+      area: areaFinal,
+      numeroCaso: _numeroCasoController.text.trim(),
+      login: _loginController.text.trim(),
       fechaInicio: _fechaInicio!,
       fechaFin: _fechaFin!,
       horaInicio: _horaInicio!.format(context),
       horaFin: _horaFin!.format(context),
-      descripcion: _descripcionController.text,
+      descripcion: _descripcionController.text.trim(),
       horas: _horasCalculadas,
       aprobado: false,
     );
-
-    context.read<TecnicosProvider>().agregarRegistro(registro);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Registrado caso ${_numeroCasoController.text} - $_horasCalculadasTexto para $_tecnicoSeleccionado')));
-
+    prov.agregarRegistro(registro);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Registrado caso ${_numeroCasoController.text} - $_horasCalculadasTexto para $tecnicoFinal')));
     _numeroCasoController.clear();
     _loginController.clear();
     _descripcionController.clear();
     setState(() {
-      _tecnicoSeleccionado = null;
-      _areaSeleccionada = null;
+      if (prov.esAdministrador) _tecnicoSeleccionado = null;
+      _areaSeleccionada = prov.esAdministrador ? null : prov.usuarioActual?.area;
       _fechaInicio = null;
       _fechaFin = null;
       _horaInicio = null;
@@ -126,140 +126,79 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
 
   @override
   void dispose() {
-    _numeroCasoController.dispose();
     _loginController.dispose();
+    _numeroCasoController.dispose();
     _descripcionController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tecnicos = context.watch<TecnicosProvider>().todosTecnicos;
+    final prov = context.watch<TecnicosProvider>();
+    final tecnicos = prov.todosTecnicos;
+    final esAdmin = prov.esAdministrador;
+    final actual = prov.usuarioActual;
+    if (_areaSeleccionada == null && !esAdmin && actual != null) _areaSeleccionada = actual.area;
+    final loginsPrevios = prov.registros.map((r) => r.login).toSet().toList();
+    final textoLogin = _loginController.text.toLowerCase();
+    final sugerenciasLogin = textoLogin.length >= 4 ? loginsPrevios.where((l) => l.toLowerCase().contains(textoLogin)).toList() : <String>[];
+    final msgFecha = mensajeFecha(_fechaInicio, _feriadosCache, _feriadosNombres);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Registrar Horas Extras')),
       drawer: const MenuDrawer(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('Registrar nueva actividad', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 4),
-            const Text('Registro de actividades y horas extras del personal técnico.'),
-            const SizedBox(height: 16),
-            const Text('Técnico al que se acreditan las horas', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _tecnicoSeleccionado,
-              decoration: const InputDecoration(labelText: 'Seleccione un usuario', border: OutlineInputBorder()),
-              items: tecnicos.map((t) => DropdownMenuItem(value: t.nombre, child: Text('${t.nombre} - ${t.area}'))).toList(),
-              onChanged: (v) => setState(() => _tecnicoSeleccionado = v),
-            ),
-            const SizedBox(height: 16),
-            const Text('Área donde se realizó la actividad', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              initialValue: _areaSeleccionada,
-              decoration: const InputDecoration(labelText: 'Seleccione un área', border: OutlineInputBorder()),
-              items: const [
-                DropdownMenuItem(value: 'RADIO', child: Text('RADIO')),
-                DropdownMenuItem(value: 'WIFI', child: Text('WIFI')),
-              ],
-              onChanged: (v) => setState(() => _areaSeleccionada = v),
-            ),
-            const SizedBox(height: 16),
-            const Text('Número de caso o tarea', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            TextField(controller: _numeroCasoController, decoration: const InputDecoration(hintText: 'Ingrese el número de caso', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            const Text('Login', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            TextField(controller: _loginController, decoration: const InputDecoration(hintText: 'Ej: riniguez, ctapia', border: OutlineInputBorder())),
-            const SizedBox(height: 16),
-            const Text('Fecha de inicio', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () => _pickFecha(true),
-              child: InputDecorator(
-                decoration: const InputDecoration(border: OutlineInputBorder(), suffixIcon: Icon(Icons.calendar_today)),
-                child: Text(_formatearFecha(_fechaInicio)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text('Fecha de fin', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () => _pickFecha(false),
-              child: InputDecorator(
-                decoration: const InputDecoration(border: OutlineInputBorder(), suffixIcon: Icon(Icons.calendar_today)),
-                child: Text(_formatearFecha(_fechaFin)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text('Hora de inicio', style: TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: () => _pickHora(true),
-                        child: InputDecorator(
-                          decoration: const InputDecoration(border: OutlineInputBorder(), suffixIcon: Icon(Icons.access_time)),
-                          child: Text(_horaInicio != null ? _horaInicio!.format(context) : '--:--'),
-                        ),
-                      ),
-                    ],
-                  ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Registrar nueva actividad', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              const Text('Registro de actividades y horas extras del personal técnico.'),
+              const SizedBox(height: 16),
+              if (!esAdmin && actual != null)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Colors.green.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.green.shade200)),
+                  child: Row(children: [CircleAvatar(child: Text(actual.nombre[0])), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Registrando como:', style: TextStyle(fontWeight: FontWeight.bold)), Text('${actual.nombre} - ${actual.area}', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold))]))]),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text('Hora de fin', style: TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      InkWell(
-                        onTap: () => _pickHora(false),
-                        child: InputDecorator(
-                          decoration: const InputDecoration(border: OutlineInputBorder(), suffixIcon: Icon(Icons.access_time)),
-                          child: Text(_horaFin != null ? _horaFin!.format(context) : '--:--'),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              if (esAdmin) ...[
+                const Text('Técnico al que se acreditan las horas', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(initialValue: _tecnicoSeleccionado, decoration: const InputDecoration(labelText: 'Seleccione un usuario', border: OutlineInputBorder()), items: tecnicos.map((t) => DropdownMenuItem(value: t.nombre, child: Text('${t.nombre} - ${t.area}'))).toList(), validator: (v) => v == null ? 'Elige un técnico' : null, onChanged: (v) => setState(() => _tecnicoSeleccionado = v)),
+                const SizedBox(height: 16),
               ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.blue.shade50, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.blue.shade200)),
-              child: Row(
-                children: [
-                  const Icon(Icons.schedule, color: Colors.blue),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Total horas calculadas', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text(_horasCalculadasTexto, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                      const Text('Se calcula solo de hora inicio a hora fin'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text('Descripción de la actividad realizada', style: TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            TextField(controller: _descripcionController, maxLines: 3, decoration: const InputDecoration(hintText: 'Describe lo que se hizo...', border: OutlineInputBorder())),
-            const SizedBox(height: 20),
-            ElevatedButton(onPressed: _guardar, child: const Text('Guardar Horas')),
-          ],
+              const Text('Área donde se realizó la actividad', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(initialValue: _areaSeleccionada, decoration: const InputDecoration(labelText: 'Seleccione un área', border: OutlineInputBorder()), items: const [DropdownMenuItem(value: 'RADIO', child: Text('RADIO')), DropdownMenuItem(value: 'WIFI', child: Text('WIFI'))], validator: (v) => v == null ? 'Elige un área' : null, onChanged: (v) => setState(() => _areaSeleccionada = v)),
+              const SizedBox(height: 16),
+              const Text('Login de la actividad', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextFormField(controller: _loginController, decoration: const InputDecoration(hintText: 'Login que te pasaron para el soporte', border: OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? 'Escribe el login de la actividad' : (v.contains(' ') ? 'El login no debe tener espacios' : null), onChanged: (_) => setState(() {})),
+              SugerenciasUsuario(opciones: sugerenciasLogin, onTap: (s) => setState(() => _loginController.text = s)),
+              const SizedBox(height: 16),
+              const Text('Número de caso o tarea', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextFormField(controller: _numeroCasoController, decoration: const InputDecoration(hintText: 'Ingrese el número de caso', border: OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? 'Escribe el número de caso' : (v.trim().length < 3 ? 'Debe tener al menos 3 caracteres' : null)),
+              const SizedBox(height: 16),
+              CampoFechaHora(titulo: 'Fecha de inicio', valor: _formatearFecha(_fechaInicio), icono: Icons.calendar_today, onTap: () => _pickFecha(true)),
+              if (msgFecha.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(msgFecha, style: const TextStyle(fontWeight: FontWeight.bold))),
+              const SizedBox(height: 16),
+              CampoFechaHora(titulo: 'Fecha de fin', valor: _formatearFecha(_fechaFin), icono: Icons.calendar_today, onTap: () => _pickFecha(false)),
+              const SizedBox(height: 16),
+              Row(children: [Expanded(child: CampoFechaHora(titulo: 'Hora de inicio', valor: _horaInicio != null ? _horaInicio!.format(context) : '--:--', icono: Icons.access_time, onTap: () => _pickHora(true))), const SizedBox(width: 12), Expanded(child: CampoFechaHora(titulo: 'Hora de fin', valor: _horaFin != null ? _horaFin!.format(context) : '--:--', icono: Icons.access_time, onTap: () => _pickHora(false)))]),
+              const SizedBox(height: 16),
+              HorasCalculadasCard(texto: _horasCalculadasTexto),
+              const SizedBox(height: 16),
+              const Text('Detalle del trabajo realizado', style: TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(height: 8),
+              TextFormField(controller: _descripcionController, maxLines: 3, decoration: const InputDecoration(hintText: 'Describe lo que se hizo en el soporte...', border: OutlineInputBorder()), validator: (v) => (v == null || v.trim().isEmpty) ? 'Escribe el detalle del trabajo' : (v.trim().length < 10 ? 'Describe con al menos 10 letras' : null)),
+              const SizedBox(height: 20),
+              ElevatedButton(onPressed: _guardar, child: const Text('Guardar Horas')),
+            ],
+          ),
         ),
       ),
     );
