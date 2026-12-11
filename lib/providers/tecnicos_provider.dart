@@ -189,14 +189,19 @@ class TecnicosProvider extends ChangeNotifier {
     return restantes < 0 ? 0 : restantes;
   }
 
-  Future<void> agregarRegistro(RegistroHoras registro) async {
-    if (!esAdministrador && registro.tecnico != usuarioActual?.nombre) return;
+  Future<bool> agregarRegistro(RegistroHoras registro) async {
+    if (!esAdministrador && registro.tecnico != usuarioActual?.nombre) return false;
+    if (!esAdministrador) {
+      final acumulado = horasMensuales(registro.tecnico, registro.fechaInicio);
+      if (acumulado + registro.horas > limiteMensualHoras) return false;
+    }
     _registros.insert(0, registro);
     final i = _tecnicos.indexWhere((t) => t.nombre == registro.tecnico);
     if (i >= 0) _tecnicos[i].horasRegistradas = _sumarRegistros(registro.tecnico);
     await _guardarRegistros();
     await _guardarTecnicos();
     notifyListeners();
+    return true;
   }
 
   Future<void> agregarTecnico(Tecnico nuevo) async {
