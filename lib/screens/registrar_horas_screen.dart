@@ -77,7 +77,7 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
     if (picked != null) setState(() => esInicio ? _horaInicio = picked : _horaFin = picked);
   }
 
-  void _guardar() {
+  Future<void> _guardar() async {
     final prov = context.read<TecnicosProvider>();
     if (!_formKey.currentState!.validate()) return;
     if (_fechaInicio == null || _fechaFin == null || _horaInicio == null || _horaFin == null) {
@@ -109,7 +109,12 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
       horas: _horasCalculadas,
       aprobado: false,
     );
-    prov.agregarRegistro(registro);
+    final guardado = await prov.agregarRegistro(registro);
+    if (!mounted) return;
+    if (!guardado) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se guardó, con estas horas pasas el límite de 20 h del mes')));
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Registrado caso ${_numeroCasoController.text} - $_horasCalculadasTexto para $tecnicoFinal')));
     _numeroCasoController.clear();
     _loginController.clear();
@@ -143,6 +148,9 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
     final textoLogin = _loginController.text.toLowerCase();
     final sugerenciasLogin = textoLogin.length >= 4 ? loginsPrevios.where((l) => l.toLowerCase().contains(textoLogin)).toList() : <String>[];
     final msgFecha = mensajeFecha(_fechaInicio, _feriadosCache, _feriadosNombres);
+    final fechaMes = _fechaInicio ?? DateTime.now();
+    final horasMes = actual == null ? 0.0 : prov.horasMensuales(actual.nombre, fechaMes);
+    final horasQuedan = actual == null ? 0.0 : prov.horasRestantes(actual.nombre, fechaMes);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Registrar Horas Extras')),
@@ -191,6 +199,8 @@ class _RegistrarHorasScreenState extends State<RegistrarHorasScreen> {
               Row(children: [Expanded(child: CampoFechaHora(titulo: 'Hora de inicio', valor: _horaInicio != null ? _horaInicio!.format(context) : '--:--', icono: Icons.access_time, onTap: () => _pickHora(true))), const SizedBox(width: 12), Expanded(child: CampoFechaHora(titulo: 'Hora de fin', valor: _horaFin != null ? _horaFin!.format(context) : '--:--', icono: Icons.access_time, onTap: () => _pickHora(false)))]),
               const SizedBox(height: 16),
               HorasCalculadasCard(texto: _horasCalculadasTexto),
+              if (!esAdmin && horasMes >= TecnicosProvider.umbralAdvertenciaHoras)
+                Padding(padding: const EdgeInsets.only(top: 8), child: Text('Llevas ${horasMes.toStringAsFixed(1)} h este mes, te quedan ${horasQuedan.toStringAsFixed(1)} h', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold))),
               const SizedBox(height: 16),
               const Text('Detalle del trabajo realizado', style: TextStyle(fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
