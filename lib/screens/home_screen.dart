@@ -1,40 +1,163 @@
+
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import '../providers/tecnicos_provider.dart';
+import 'package:go_router/go_router.dart';
 import '../widgets/menu_drawer.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
-  String _formatear(double v) {
-    if (v == v.truncateToDouble()) return v.toInt().toString();
-    return v.toStringAsFixed(1);
+  Widget _crearAcceso(
+    BuildContext context, {
+    required String titulo,
+    required String descripcion,
+    required IconData icono,
+    required Color color,
+    required String ruta,
+  }) {
+    return Card(
+      elevation: 2,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(ruta),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icono, color: color, size: 30),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                titulo,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                descripcion,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Control Horas Extras')),
+      appBar: AppBar(
+        title: const Text('Control de Horas Extras'),
+        centerTitle: false,
+      ),
       drawer: const MenuDrawer(),
-      body: Consumer<TecnicosProvider>(
-        builder: (context, provider, _) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade800,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.access_time_filled,
+                    color: Colors.white,
+                    size: 38,
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    '¡Bienvenido!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Gestiona las horas extras del equipo '
+                    'desde un solo lugar.',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 26),
+            const Text(
+              'Accesos principales',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 14),
+            GridView.count(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              childAspectRatio: 1.05,
               children: [
-                Text(
-                  'Total Técnicos ${provider.totalTecnicos}',
-                  style: const TextStyle(fontSize: 20),
+                _crearAcceso(
+                  context,
+                  titulo: 'Técnicos',
+                  descripcion: 'Administrar equipo',
+                  icono: Icons.groups,
+                  color: Colors.blue,
+                  ruta: '/tecnicos',
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Total Horas ${_formatear(provider.totalHoras)}',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                _crearAcceso(
+                  context,
+                  titulo: 'Registrar horas',
+                  descripcion: 'Ingresar horas extras',
+                  icono: Icons.add_alarm,
+                  color: Colors.green,
+                  ruta: '/registrar',
+                ),
+                _crearAcceso(
+                  context,
+                  titulo: 'Resumen',
+                  descripcion: 'Consultar estadísticas',
+                  icono: Icons.bar_chart,
+                  color: Colors.deepPurple,
+                  ruta: '/resumen',
+                ),
+                _crearAcceso(
+                  context,
+                  titulo: 'Feriados',
+                  descripcion: 'Consultar calendario',
+                  icono: Icons.calendar_month,
+                  color: Colors.orange,
+                  ruta: '/feriados',
                 ),
               ],
             ),
-          );
-        },
+            const SizedBox(height: 20),
+          ],
+        ),
       ),
     );
   }

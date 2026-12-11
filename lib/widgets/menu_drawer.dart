@@ -1,86 +1,69 @@
 import 'package:material_ui/material_ui.dart';
-import '../screens/home_screen.dart';
-import '../screens/tecnicos_screen.dart';
-import '../screens/resumen_screen.dart';
-import '../screens/profile_screen.dart';
-import '../screens/feriados_screen.dart';
-import '../screens/registrar_horas_screen.dart';
-import '../screens/seleccionar_usuario_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import '../providers/tecnicos_provider.dart';
 
 class MenuDrawer extends StatelessWidget {
   const MenuDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<TecnicosProvider>();
+    final esAdmin = provider.esAdministrador;
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
           const DrawerHeader(
             decoration: BoxDecoration(color: Colors.blue),
-            child: Text('Control Horas Extras', style: TextStyle(color: Colors.white, fontSize: 24)),
+            child: Text(
+              'Control Horas Extras',
+              style: TextStyle(color: Colors.white, fontSize: 24),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.home),
             title: const Text('Inicio'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomeScreen()));
-            },
+            onTap: () => context.go('/'),
           ),
           ListTile(
             leading: const Icon(Icons.people),
             title: const Text('Técnicos'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const TecnicosScreen()));
-            },
+            onTap: () => context.go('/tecnicos'),
           ),
           ListTile(
             leading: const Icon(Icons.bar_chart),
             title: const Text('Resumen'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ResumenScreen()));
-            },
+            onTap: () => context.go('/resumen'),
           ),
           ListTile(
             leading: const Icon(Icons.calendar_month),
             title: const Text('Feriados'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const FeriadosScreen()));
-            },
+            onTap: () => context.go('/feriados'),
           ),
           ListTile(
             leading: const Icon(Icons.add_circle),
             title: const Text('Registrar Horas'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const RegistrarHorasScreen()));
-            },
+            onTap: () => context.go('/registrar'),
           ),
           ListTile(
             leading: const Icon(Icons.person),
             title: const Text('Perfil'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const ProfileScreen()));
-            },
+            onTap: () => context.go('/perfil'),
           ),
+          if (esAdmin)
+            ListTile(
+              leading: const Icon(Icons.switch_account),
+              title: const Text('Cambiar usuario'),
+              onTap: () => context.go('/seleccionar'),
+            ),
           ListTile(
-            leading: const Icon(Icons.close),
-            title: const Text('Cerrar'),
+            leading: const Icon(Icons.logout),
+            title: const Text('Cerrar sesión'),
             onTap: () {
-              Navigator.pop(context);
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.switch_account),
-            title: const Text('Cambiar usuario'),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SeleccionarUsuarioScreen()));
+              context.read<TecnicosProvider>().cerrarSesion();
+              context.go('/seleccionar');
             },
           ),
         ],
