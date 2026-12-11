@@ -9,6 +9,9 @@ import '../models/registro_horas.dart';
 import '../services/feriado_service.dart';
 
 class TecnicosProvider extends ChangeNotifier {
+  static const double limiteMensualHoras = 20.0;
+  static const double umbralAdvertenciaHoras = 15.0;
+
   final List<Tecnico> _tecnicos = List.from(listaTecnicos);
   final List<RegistroHoras> _registros = [];
   String _filtroArea = 'Todas';
@@ -170,6 +173,20 @@ class TecnicosProvider extends ChangeNotifier {
     _tecnicos[i].horasIniciales += horasExtra;
     await _guardarTecnicos();
     notifyListeners();
+  }
+
+  double horasMensuales(String nombre, DateTime fecha) {
+    return _registros
+        .where((r) =>
+            r.tecnico == nombre &&
+            r.fechaInicio.year == fecha.year &&
+            r.fechaInicio.month == fecha.month)
+        .fold(0.0, (suma, r) => suma + r.horas);
+  }
+
+  double horasRestantes(String nombre, DateTime fecha) {
+    final restantes = limiteMensualHoras - horasMensuales(nombre, fecha);
+    return restantes < 0 ? 0 : restantes;
   }
 
   Future<void> agregarRegistro(RegistroHoras registro) async {
