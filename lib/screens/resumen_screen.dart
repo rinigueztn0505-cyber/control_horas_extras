@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/tecnicos_provider.dart';
@@ -13,20 +14,46 @@ class ResumenScreen extends StatelessWidget {
       drawer: const MenuDrawer(),
       body: Consumer<TecnicosProvider>(
         builder: (context, provider, _) {
+          final esAdmin = provider.esAdministrador;
+
           return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Total Técnicos ${provider.totalTecnicos}',
-                  style: const TextStyle(fontSize: 20),
+            child: Card(
+              margin: const EdgeInsets.all(20),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (esAdmin) ...[
+                      const Text(
+                        'Total de técnicos',
+                        style: TextStyle(fontSize: 18),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${provider.totalTecnicos}',
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                    Text(
+                      esAdmin ? 'Total de horas extras' : 'Mis horas extras',
+                      style: const TextStyle(fontSize: 18),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${provider.totalHoras.toStringAsFixed(2)} h',
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Total Horas ${provider.totalHoras}',
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-              ],
+              ),
             ),
           );
         },
