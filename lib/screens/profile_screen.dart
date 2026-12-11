@@ -1,7 +1,8 @@
-
+﻿
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../providers/tecnicos_provider.dart';
+import '../providers/tema_provider.dart';
 import '../widgets/menu_drawer.dart';
 import 'seleccionar_usuario_screen.dart';
 
@@ -144,6 +145,24 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text('Área: ${actual.area}'),
                       Text('Horas extras: ${actual.horas} h'),
+                      const SizedBox(height: 12),
+                      Consumer<TemaProvider>(
+                        builder: (context, tema, child) {
+                          return SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Modo oscuro'),
+                            secondary: Icon(
+                              tema.modoOscuro
+                                  ? Icons.dark_mode
+                                  : Icons.light_mode,
+                            ),
+                            value: tema.modoOscuro,
+                            onChanged: (valor) async {
+                              await tema.cambiarTema(valor);
+                            },
+                          );
+                        },
+                      ),
                       const Text('Control Horas Extras'),
                       const SizedBox(height: 16),
                       if (prov.esAdministrador)
@@ -165,3 +184,4 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
+

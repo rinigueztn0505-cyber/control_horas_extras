@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+﻿import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'providers/tecnicos_provider.dart';
+import 'providers/tema_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/tecnicos_screen.dart';
 import 'screens/resumen_screen.dart';
@@ -12,11 +13,19 @@ import 'screens/seleccionar_usuario_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
   final provider = TecnicosProvider();
   await provider.cargarFiltroGuardado();
+
+  final temaProvider = TemaProvider();
+  await temaProvider.cargarTema();
+
   runApp(
-    ChangeNotifierProvider.value(
-      value: provider,
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: provider),
+        ChangeNotifierProvider.value(value: temaProvider),
+      ],
       child: const MyApp(),
     ),
   );
@@ -27,6 +36,8 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final modoOscuro = context.watch<TemaProvider>().modoOscuro;
+
     final router = GoRouter(
       initialLocation: '/seleccionar',
       routes: [
@@ -44,7 +55,17 @@ class MyApp extends StatelessWidget {
       title: 'Control Horas Extras',
       debugShowCheckedModeBanner: false,
       routerConfig: router,
-      theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        brightness: Brightness.light,
+        useMaterial3: true,
+      ),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.blue,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      themeMode: modoOscuro ? ThemeMode.dark : ThemeMode.light,
     );
   }
 }
