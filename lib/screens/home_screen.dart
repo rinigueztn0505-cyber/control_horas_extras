@@ -94,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   const Text(
-                    'Â¡Bienvenido!',
+                    '¡Bienvenido!',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -143,7 +143,7 @@ class HomeScreen extends StatelessWidget {
                   children: [
                     _crearAcceso(
                       context,
-                      titulo: 'TÃ©cnicos',
+                      titulo: 'Técnicos',
                       descripcion: 'Administrar equipo',
                       icono: Icons.groups,
                       color: Colors.blue,
@@ -160,7 +160,7 @@ class HomeScreen extends StatelessWidget {
                     _crearAcceso(
                       context,
                       titulo: 'Resumen',
-                      descripcion: 'Consultar estadÃ­sticas',
+                      descripcion: 'Consultar estadísticas',
                       icono: Icons.bar_chart,
                       color: Colors.deepPurple,
                       ruta: '/resumen',
