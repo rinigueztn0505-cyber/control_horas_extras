@@ -16,9 +16,11 @@ Aplicación móvil desarrollada con Flutter para registrar y administrar las hor
 
 ### Integrantes
 
-- Ricardo Miguel Iñiguez Valencia
-- José — completar apellidos y usuario de GitHub.
-- Jhon — completar apellidos y usuario de GitHub.
+| Integrante | Usuario de GitHub |
+|---|---|
+| Ricardo Miguel Iñiguez Valencia | [rinigueztn0505-cyber](https://github.com/rinigueztn0505-cyber) |
+| José Yépez | [Santiago-1983](https://github.com/Santiago-1983) |
+| Jhon Rizzo | [Jotiux](https://github.com/Jotiux) |
 
 ## 2. Funcionalidades
 
@@ -26,7 +28,7 @@ Aplicación móvil desarrollada con Flutter para registrar y administrar las hor
 - Registro de horas extras con información del técnico, fechas, horarios y actividad.
 - Cálculo de horas registradas.
 - Administración de técnicos: agregar, modificar y eliminar.
-- Consulta de resúmenes de horas extras.
+- Consulta de resúmenes de horas extras, incluido el resumen por rol.
 - Consulta de feriados nacionales de Ecuador mediante una API REST.
 - Validación de formularios y horarios.
 - Indicadores de carga, mensajes de error y opción para reintentar consultas.
@@ -50,32 +52,28 @@ Aplicación móvil desarrollada con Flutter para registrar y administrar las hor
 
 Se utiliza el servicio Nager.Date para consultar los feriados nacionales de Ecuador.
 
-Endpoint:
+**Endpoint de consulta para 2026:**
 
 `https://date.nager.at/api/v3/PublicHolidays/2026/EC`
 
-La aplicación realiza solicitudes HTTP mediante el paquete `http`, procesa la respuesta JSON y convierte los datos en objetos del modelo `Feriado`.
+La aplicación realiza solicitudes HTTP mediante el paquete `http`, procesa la respuesta JSON y convierte los datos en objetos del modelo `Feriado`. La consulta contempla el manejo de respuestas HTTP y errores de conexión.
 
-La consulta contempla el manejo de respuestas HTTP y errores de conexión.
-
-Documentación: https://date.nager.at/
+Documentación oficial: [Nager.Date API](https://date.nager.at/).
 
 ## 5. Investigación individual: tema claro y oscuro persistente
 
 **Tema investigado:** implementación de temas claro y oscuro en Flutter y almacenamiento de preferencias locales.
 
-Se implementó un proveedor denominado `TemaProvider`, encargado de administrar el estado del tema de la aplicación.
-
-La configuración utiliza las propiedades `theme`, `darkTheme` y `themeMode` de `MaterialApp`. Para conservar la selección del usuario se utiliza `SharedPreferences`, que almacena el valor de la preferencia y permite recuperarlo cuando se inicia nuevamente la aplicación.
+Se implementó un proveedor denominado `TemaProvider`, encargado de administrar el estado del tema de la aplicación. La configuración utiliza las propiedades `theme`, `darkTheme` y `themeMode` de `MaterialApp`. Para conservar la selección del usuario se utiliza `SharedPreferences`, que almacena el valor de la preferencia y permite recuperarlo cuando se inicia nuevamente la aplicación.
 
 La opción de cambio de tema está disponible desde la pantalla de perfil.
 
 **Fuentes de consulta:**
 
-- Flutter. Themes: https://docs.flutter.dev/cookbook/design/themes
-- Flutter API. MaterialApp: https://api.flutter.dev/flutter/material/MaterialApp-class.html
-- shared_preferences: https://pub.dev/packages/shared_preferences
-- Flutter. Persist data with shared_preferences: https://docs.flutter.dev/cookbook/persistence/key-value
+- Flutter. [Themes](https://docs.flutter.dev/cookbook/design/themes).
+- Flutter API. [MaterialApp](https://api.flutter.dev/flutter/material/MaterialApp-class.html).
+- [shared_preferences](https://pub.dev/packages/shared_preferences).
+- Flutter. [Persist data with shared_preferences](https://docs.flutter.dev/cookbook/persistence/key-value).
 
 ## 6. Estructura del proyecto
 
@@ -97,38 +95,38 @@ assets/
 
 ## 7. Instalación y ejecución
 
-Requisitos:
+### Requisitos
 
 - Flutter SDK.
 - Dart SDK compatible con el proyecto.
 - Android Studio o Visual Studio Code.
 - Emulador Android o dispositivo físico.
 
-Clonar el repositorio:
+### Clonar el repositorio
 
 ```bash
 git clone https://github.com/rinigueztn0505-cyber/control_horas_extras.git
 ```
 
-Ingresar al proyecto:
+### Ingresar al proyecto
 
 ```bash
 cd control_horas_extras
 ```
 
-Instalar dependencias:
+### Instalar dependencias
 
 ```bash
 flutter pub get
 ```
 
-Verificar el proyecto:
+### Verificar el proyecto
 
 ```bash
 flutter analyze
 ```
 
-Ejecutar la aplicación:
+### Ejecutar la aplicación
 
 ```bash
 flutter run
@@ -136,42 +134,78 @@ flutter run
 
 ## 8. Evidencias de la aplicación
 
-Agregar capturas de las pantallas principales:
+Las siguientes capturas muestran las principales pantallas y funcionalidades de la aplicación.
 
-- Selección de usuario.
-- Inicio.
-- Técnicos.
-- Perfil.
-- Registro de horas extras.
-- Resumen.
-- Consulta de feriados.
-- Tema oscuro.
-
-Las capturas deben mostrar el funcionamiento de la aplicación y sus principales características.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Selección de usuario</strong><br><br>
+      <img width="150" alt="Selección de usuario" src="https://github.com/user-attachments/assets/ec92bbf2-6ffc-4de5-91e0-2cace4510687" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Inicio</strong><br><br>
+      <img width="150" alt="Inicio" src="https://github.com/user-attachments/assets/4e5e99e4-bc50-47cf-b6c1-83f0b0b2e63a" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Técnicos</strong><br><br>
+      <img width="150" alt="Técnicos" src="https://github.com/user-attachments/assets/c4825d0e-9119-452d-9db8-09affbe52609" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Perfil</strong><br><br>
+      <img width="150" alt="Perfil" src="https://github.com/user-attachments/assets/564a417c-1d0e-4d77-bfbd-6bf35de7ea99" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Registro de horas extras</strong><br><br>
+      <img width="150" alt="Registro de horas extras" src="https://github.com/user-attachments/assets/ed49ac05-060a-4cfd-a241-576ee477138d" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Resumen de horas extras</strong><br><br>
+      <img width="150" alt="Resumen de horas extras" src="https://github.com/user-attachments/assets/6689e0ff-702a-48e9-a438-15796b0260da" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Consulta de feriados</strong><br><br>
+      <img width="150" alt="Consulta de feriados" src="https://github.com/user-attachments/assets/e79ef336-49c8-4750-aa31-3abae9bc1e63" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Tema oscuro</strong><br><br>
+      <img width="150" alt="Tema oscuro" src="https://github.com/user-attachments/assets/a40d4c83-1adf-44ce-88ff-e6985a0e50d1" />
+    </td>
+  </tr>
+</table>
 
 ## 9. Colaboración en GitHub
 
-Repositorio principal:
+**Repositorio principal:** [control_horas_extras](https://github.com/rinigueztn0505-cyber/control_horas_extras).
 
-https://github.com/rinigueztn0505-cyber/control_horas_extras
+El desarrollo colaborativo se realizó mediante ramas y pull requests para integrar las contribuciones de los integrantes.
 
-La actividad contempla el trabajo colaborativo mediante ramas, issues y pull requests para implementar mejoras en los repositorios de los integrantes.
+### Pull requests recibidos y fusionados
 
-**Pull requests recibidos y fusionados:** completar cuando se hayan revisado y aceptado las contribuciones de los compañeros.
+- [PR #2 — feat: implementar límite mensual de horas extras (Jhon)](https://github.com/rinigueztn0505-cyber/control_horas_extras/pull/2). Estado: fusionado.
+- [PR #3 — Feature/jose accesibilidad (José)](https://github.com/rinigueztn0505-cyber/control_horas_extras/pull/3). Estado: fusionado.
 
-**Contribuciones realizadas a otros repositorios:** completar con los enlaces de los issues y pull requests correspondientes.
+### Contribuciones realizadas a otros repositorios
+
+- **Repositorio de José:** [Issue #2 — Implementar funcionalidad de productos favoritos](https://github.com/Santiago-1983/actividad-integradora-guia-web/issues/2) y [PR #1 — Implementar funcionalidad de productos favoritos](https://github.com/Santiago-1983/actividad-integradora-guia-web/pull/1). Ambos aparecen abiertos al momento de esta actualización; no se presentan como contribuciones fusionadas.
+- **Repositorio de Jhon:** [Desarrollo-APPS-Moviles](https://github.com/Jotiux/Desarrollo-APPS-Moviles). Los enlaces de Issues y pull requests de esta contribución quedan pendientes de incorporar cuando estén confirmados.
 
 ## 10. Uso de inteligencia artificial
 
-Se utilizó ChatGPT como herramienta de apoyo para investigar la documentación de Flutter, comprender el funcionamiento de los temas, orientar la implementación y revisar aspectos técnicos del proyecto.
+Se utilizó ChatGPT como herramienta de apoyo para investigar documentación de Flutter, comprender conceptos técnicos, orientar la implementación y revisar aspectos del proyecto.
 
-La integración del código, las pruebas de funcionamiento y la validación de la aplicación fueron realizadas durante el desarrollo del proyecto.
+Las decisiones de integración, las modificaciones del código, las pruebas de funcionamiento y la validación de la aplicación se realizaron durante el desarrollo del proyecto. El uso de esta herramienta se declara también en el documento individual de entrega, de acuerdo con las indicaciones de la actividad.
 
 ## 11. Entrega
 
-**APK:** pendiente de agregar enlace de descarga.
+**Video demostrativo:** [Ver video de la aplicación](https://drive.google.com/file/d/1f6SViEKoIWj2ED5dZh86Gc1L-0xI0ah_/view?usp=sharing).
 
-**Video demostrativo:** pendiente de agregar enlace, si se utiliza esta modalidad.
+**APK:** enlace de descarga pendiente de incorporar cuando el archivo esté disponible.
 
 ---
 
