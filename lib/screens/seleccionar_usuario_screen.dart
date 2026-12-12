@@ -52,13 +52,27 @@ class SeleccionarUsuarioScreen extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(title: const Text('Ingresa tu usuario')),
-          body: ListView.builder(
-            itemCount: tecnicos.length,
-            itemBuilder: (context, index) {
-              final t = tecnicos[index];
-              final esAdmin = t.rol == 'administrador';
+         
+body: tecnicos.isEmpty
+    ? const Center(
+        child: Text('No hay usuarios disponibles.'),
+      )
+    : ListView.builder(
+        itemCount: tecnicos.length,
+        itemBuilder: (context, index) {
+          final t = tecnicos[index];
+          final esAdmin = t.rol == 'administrador';
 
-              return ListTile(
+          final etiquetaUsuario =
+              '${t.nombre}, área ${t.area}, '
+              '${esAdmin ? 'Administrador' : 'Técnico'}. '
+              'Doble toque para ingresar.';
+
+          return Semantics(
+            button: true,
+            label: etiquetaUsuario,
+            child: MergeSemantics(
+              child: ListTile(
                 leading: CircleAvatar(
                   child: Text(
                     t.nombre.isEmpty ? '?' : t.nombre[0].toUpperCase(),
@@ -68,7 +82,10 @@ class SeleccionarUsuarioScreen extends StatelessWidget {
                 subtitle: Text(
                   '${t.area} - ${esAdmin ? 'Administrador' : 'Técnico'}',
                 ),
-                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                trailing: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 16,
+                ),
                 onTap: () {
                   provider.seleccionarUsuario(t);
                   Navigator.pushReplacement(
@@ -78,9 +95,12 @@ class SeleccionarUsuarioScreen extends StatelessWidget {
                     ),
                   );
                 },
-              );
-            },
-          ),
+              ),
+            ),
+          );
+        },
+      ),
+
         );
       },
     );
