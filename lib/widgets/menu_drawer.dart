@@ -15,51 +15,73 @@ class MenuDrawer extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.zero,
         children: [
-          const DrawerHeader(
-            decoration: BoxDecoration(color: Colors.blue),
-            child: Text(
-              'Control Horas Extras',
-              style: TextStyle(color: Colors.white, fontSize: 24),
+          Semantics(
+            header: true,
+            child: const DrawerHeader(
+              decoration: BoxDecoration(color: Colors.blue),
+              child: Text(
+                'Control Horas Extras',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                ),
+              ),
             ),
           ),
           ListTile(
-            leading: const Icon(Icons.home),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.home),
+            ),
             title: const Text('Inicio'),
             onTap: () => context.go('/'),
           ),
           ListTile(
-            leading: const Icon(Icons.people),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.people),
+            ),
             title: const Text('Técnicos'),
             onTap: () => context.go('/tecnicos'),
           ),
           ListTile(
-            leading: const Icon(Icons.bar_chart),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.bar_chart),
+            ),
             title: const Text('Resumen'),
             onTap: () => context.go('/resumen'),
           ),
           ListTile(
-            leading: const Icon(Icons.calendar_month),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.calendar_month),
+            ),
             title: const Text('Feriados'),
             onTap: () => context.go('/feriados'),
           ),
           ListTile(
-            leading: const Icon(Icons.add_circle),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.add_circle),
+            ),
             title: const Text('Registrar Horas'),
             onTap: () => context.go('/registrar'),
           ),
           ListTile(
-            leading: const Icon(Icons.person),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.person),
+            ),
             title: const Text('Perfil'),
             onTap: () => context.go('/perfil'),
           ),
           if (esAdmin)
             ListTile(
-              leading: const Icon(Icons.switch_account),
+              leading: const ExcludeSemantics(
+                child: Icon(Icons.switch_account),
+              ),
               title: const Text('Cambiar usuario'),
               onTap: () => context.go('/seleccionar'),
             ),
           ListTile(
-            leading: const Icon(Icons.logout),
+            leading: const ExcludeSemantics(
+              child: Icon(Icons.logout),
+            ),
             title: const Text('Cerrar sesión'),
             onTap: () {
               context.read<TecnicosProvider>().cerrarSesion();
