@@ -138,41 +138,37 @@ Las siguientes capturas muestran las principales pantallas y funcionalidades de 
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Selección de usuario</strong><br><br>
       <img width="150" alt="Selección de usuario" src="https://github.com/user-attachments/assets/ec92bbf2-6ffc-4de5-91e0-2cace4510687" />
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Inicio</strong><br><br>
       <img width="150" alt="Inicio" src="https://github.com/user-attachments/assets/4e5e99e4-bc50-47cf-b6c1-83f0b0b2e63a" />
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Técnicos</strong><br><br>
       <img width="150" alt="Técnicos" src="https://github.com/user-attachments/assets/c4825d0e-9119-452d-9db8-09affbe52609" />
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Perfil</strong><br><br>
       <img width="150" alt="Perfil" src="https://github.com/user-attachments/assets/564a417c-1d0e-4d77-bfbd-6bf35de7ea99" />
     </td>
   </tr>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Registro de horas extras</strong><br><br>
       <img width="150" alt="Registro de horas extras" src="https://github.com/user-attachments/assets/ed49ac05-060a-4cfd-a241-576ee477138d" />
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Resumen de horas extras</strong><br><br>
       <img width="150" alt="Resumen de horas extras" src="https://github.com/user-attachments/assets/6689e0ff-702a-48e9-a438-15796b0260da" />
     </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Consulta de feriados</strong><br><br>
       <img width="150" alt="Consulta de feriados" src="https://github.com/user-attachments/assets/e79ef336-49c8-4750-aa31-3abae9bc1e63" />
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="25%">
       <strong>Tema oscuro</strong><br><br>
       <img width="150" alt="Tema oscuro" src="https://github.com/user-attachments/assets/a40d4c83-1adf-44ce-88ff-e6985a0e50d1" />
     </td>
@@ -205,7 +201,6 @@ Las decisiones de integración, las modificaciones del código, las pruebas de f
 
 **Video demostrativo:** [Ver video de la aplicación](https://drive.google.com/file/d/1f6SViEKoIWj2ED5dZh86Gc1L-0xI0ah_/view?usp=sharing).
 
-**APK:** enlace de descarga pendiente de incorporar cuando el archivo esté disponible.
 
 ---
 
