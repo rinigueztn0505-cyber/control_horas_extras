@@ -1,6 +1,6 @@
-﻿
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
 import '../providers/tecnicos_provider.dart';
 import '../providers/tema_provider.dart';
 import '../widgets/menu_drawer.dart';
@@ -41,10 +41,7 @@ class ProfileScreen extends StatelessWidget {
     final actual = prov.perfilVisible;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Perfil'),
-        backgroundColor: Colors.blue,
-      ),
+      appBar: AppBar(title: const Text('Perfil'), backgroundColor: Colors.blue),
       drawer: const MenuDrawer(),
       body: Center(
         child: Card(
@@ -73,8 +70,7 @@ class ProfileScreen extends StatelessWidget {
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) =>
-                                const SeleccionarUsuarioScreen(),
+                            builder: (_) => const SeleccionarUsuarioScreen(),
                           ),
                         ),
                         child: const Text('¿Quién eres?'),
@@ -93,10 +89,9 @@ class ProfileScreen extends StatelessWidget {
                           errorBuilder: (context, error, stackTrace) {
                             return CircleAvatar(
                               radius: 50,
-                              backgroundColor:
-                                  actual.rol == 'administrador'
-                                      ? Colors.blue
-                                      : Colors.green,
+                              backgroundColor: actual.rol == 'administrador'
+                                  ? Colors.blue
+                                  : Colors.green,
                               child: Text(
                                 _iniciales(actual.nombre),
                                 style: const TextStyle(
@@ -170,8 +165,7 @@ class ProfileScreen extends StatelessWidget {
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  const SeleccionarUsuarioScreen(),
+                              builder: (_) => const SeleccionarUsuarioScreen(),
                             ),
                           ),
                           child: const Text('Cambiar usuario'),
@@ -184,4 +178,3 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 }
-

@@ -74,4 +74,4 @@ class MyApp extends StatelessWidget {
       themeMode: modoOscuro ? ThemeMode.dark : ThemeMode.light,
     );
   }
-}﻿
+}
